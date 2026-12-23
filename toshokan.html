@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>図書館の消えた本（オンライン）｜コトノハ</title>
+<meta name="description" content="4人がそれぞれのスマホやタブレットから遊ぶ協力型の推理ゲーム。17冊から消えた1冊を、7回の質問で当てる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#15342d;--panel:#fbf8f1;--ink:#1b211f;--soft:#5b6661;--line:#d9d3c4;--card:#fff;--sel:#fff4dc;--chip:#f1ece0;--gold:#e2a93b;
+--bun:#3f8a58;--reki:#b6463a;--ka:#3e6fb4;--shiori:#d39a22;--sign:#7a55a8;--au:#6b5440}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d211c;--panel:#1d2f2a;--ink:#eef0ec;--soft:#a9b6b0;--line:#34473f;--card:#24362f;--sel:#3a3320;--chip:#263933}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Zen Kaku Gothic New',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;color:#f3efe4;padding:4px 4px 14px}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:0;color:#c9d6cf;font-size:14px;flex:1 1 260px}
+.net{font-size:13px;border-radius:99px;padding:4px 12px;background:#3b544c;color:#f3efe4}
+.net.ok{background:var(--bun)}.net.ng{background:var(--reki)}
+.panel{background:var(--panel);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{font-size:19px;margin:0 0 12px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.btn{background:var(--bg);color:#f3efe4;padding:10px 20px;font-weight:700;font-size:17px}
+.btn.gold{background:var(--gold);color:#2a1d05}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.red{background:#b6463a;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select{font:inherit;font-size:17px;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input.code{font-size:26px;letter-spacing:.2em;text-transform:uppercase;font-weight:900}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:15px;flex:none}
+.m-bun{background:var(--bun)}.m-reki{background:var(--reki)}.m-ka{background:var(--ka)}.m-shiori{background:var(--shiori)}.m-sign{background:var(--sign)}.m-h,.m-v,.m-j{background:var(--au)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:16px;color:#f3efe4}
+.budget{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lamp{width:24px;height:24px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(226,169,59,.7)}
+.lamp.off{background:#3b544c;box-shadow:none}
+.turn{text-align:right;font-size:15px}.turn b{font-size:22px;color:var(--gold)}
+.marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.mbtn{background:transparent;border:2px solid var(--line);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.25;min-height:84px}
+.mbtn.sel,.who button.sel{border-color:var(--gold);background:var(--sel)}
+.mbtn small{color:var(--soft);font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{background:transparent;border:2px solid var(--line);font-weight:700}
+.tab.sel{background:var(--bg);color:#f3efe4;border-color:var(--bg)}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.who button{background:transparent;border:2px solid var(--line);font-weight:700}
+.hint{font-size:14px;color:var(--soft);margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+td.y{color:var(--bun);font-weight:900}td.n{color:var(--soft)}td.c{font-weight:900;font-size:18px}
+.scroll{overflow-x:auto}
+.log{max-height:240px;overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.log div{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:14px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.hand{grid-template-columns:repeat(2,minmax(0,1fr))}.marks{grid-template-columns:repeat(2,minmax(0,1fr))}.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.book{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 10px 10px 22px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:100px;overflow:hidden;width:100%}
+.book .sp{position:absolute;left:0;top:0;bottom:0;width:12px;display:flex;flex-direction:column}
+.book .sp i{flex:1}
+.book .id{font-weight:900;font-size:20px;line-height:1}.book .t{font-size:14px;font-weight:700;line-height:1.3}
+.book .ms{display:flex;gap:4px;flex-wrap:wrap}.book .ms .mk{width:24px;height:24px;font-size:12px}
+.book.x{opacity:.35}.book.x .t{text-decoration:line-through}
+.book.o{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.book.mine{opacity:.4}
+.book.pick{border-color:#b6463a;box-shadow:0 0 0 3px #b6463a inset}
+.tag{position:absolute;right:8px;top:8px;font-weight:900;font-size:13px;background:var(--bg);color:#fff;border-radius:6px;padding:1px 6px}
+.ov{position:fixed;inset:0;background:rgba(8,20,17,.9);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow-y:auto}
+.ov .panel{width:min(920px,100%);max-height:calc(100vh - 32px);overflow-y:auto}
+.big{font-size:clamp(22px,3vw,30px);font-weight:900;margin:0 0 8px}
+.answer{font-size:clamp(19px,3vw,24px);font-weight:900;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.res{font-size:clamp(30px,5vw,46px);font-weight:900;margin:0}
+.roomcode{font-size:clamp(40px,8vw,64px);font-weight:900;letter-spacing:.15em;color:var(--gold);line-height:1;margin:6px 0 10px}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.seat{border:2px dashed var(--line);border-radius:12px;padding:12px;min-height:56px;font-weight:700}
+.seat.on{border-style:solid;border-color:var(--bun)}
+.seat small{display:block;font-weight:400;color:var(--soft)}
+.err{background:#fbe9e6;color:#6d1f16;border-radius:12px;padding:12px 14px;margin:10px 0}
+@media(prefers-color-scheme:dark){.err{background:#3b1e1a;color:#ffd9d2}}
+ol li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>図書館の消えた本</h1><p>4人がそれぞれの端末から遊ぶ、協力型の推理ゲーム。</p><span id="net" class="net">オフライン</span></header>
+  <main id="app"><div class="panel"><p>読み込み中…</p></div></main>
+</div>
+<div id="ov"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+const MK={bun:['文','緑の背表紙（文学）'],reki:['歴','赤の背表紙（歴史）'],ka:['科','青の背表紙（科学）'],shiori:['栞','しおり付き'],sign:['サ','著者のサイン本'],h:['H','ホーソーン作'],v:['V','ヴァレンティ作'],j:['J','教授J.作']};
+const ORDER=Object.keys(MK),RARE=['h','v','j'],TOTAL={bun:7,reki:7,ka:7,shiori:7,sign:5,h:4,v:4,j:4};
+const BOOKS=[['A','星読みの王国年代記','bun reki ka'],['B','読みかけの王妃伝','bun reki shiori'],['C','月と恋文の方程式','bun ka shiori'],['D','時計塔の建築史','reki ka shiori'],['E','名もなき献辞','bun reki sign'],['F','霧の街の証言','sign h'],['G','毒草学と探偵術','ka h'],['H','白い便箋','sign v'],['I','雨の午後の手帖','shiori v'],['J','沈黙の定理','sign j'],['K','鉱石は記憶する','ka sign j'],['L','消えた伯爵の謎','bun reki h'],['M','鏡の部屋の殺人','bun ka h'],['N','薔薇の栞','bun shiori v'],['O','琥珀色の航海記','reki ka v'],['P','古地図の余白','reki shiori j'],['Q','未完の講義録','shiori j']].map(([id,t,m])=>({id,t,m:m.split(' ')}));
+const B=Object.fromEntries(BOOKS.map(b=>[b.id,b]));
+const PREFIX='lokip-toshokan-',CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=m=>MK[m]?`<span class="mk m-${m}">${MK[m][0]}</span>`:'';
+const spineCol={bun:'var(--bun)',reki:'var(--reki)',ka:'var(--ka)'};
+const bookHTML=(b,extra='')=>`<div class="sp">${(b.m.filter(m=>spineCol[m]).map(m=>`<i style="background:${spineCol[m]}"></i>`).join(''))||'<i style="background:#8d8676"></i>'}</div><span class="id">${b.id}</span><span class="t">${esc(b.t)}</span><span class="ms">${b.m.map(mk).join('')}</span>${extra}`;
+const rnd=n=>Array.from({length:n},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const cleanName=s=>String(s||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,10);
+/* ---------- game core (runs on the host only) ---------- */
+function Core(st){
+  const S=st||{phase:'lobby',players:[],budget0:7,round:0};
+  const cnt=(p,m)=>S.hands[p].filter(id=>B[id].m.includes(m)).length;
+  return {S,
+    join(name,token){
+      const i=S.players.findIndex(p=>p.token===token);
+      if(i>=0){S.players[i].online=true;if(name)S.players[i].name=name;return {seat:i}}
+      if(S.phase!=='lobby')return {err:'もうゲームが始まっている。前に入った端末からなら、同じ部屋にもう一度入れる。'};
+      if(S.players.length>=4)return {err:'この部屋はもう4人そろっている。'};
+      S.players.push({name:name||`プレイヤー${S.players.length+1}`,token,online:true});return {seat:S.players.length-1};
+    },
+    leave(token){const i=S.players.findIndex(p=>p.token===token);if(i<0)return;if(S.phase==='lobby'&&i>0)S.players.splice(i,1);else S.players[i].online=false},
+    setBudget(v){if(S.phase==='lobby'&&[5,7,9].includes(v))S.budget0=v},
+    start(){
+      if(S.players.length!==4)return 'まだ4人そろっていない。';
+      const ids=shuffle(BOOKS.map(b=>b.id));
+      Object.assign(S,{phase:'play',round:S.round+1,hidden:ids[0],hands:[0,1,2,3].map(p=>ids.slice(1+p*4,5+p*4)),budget:S.budget0,turn:0,cur:(S.round)%4,tally:{},log:[],last:null,result:null});
+    },
+    ask(seat,mode,mark,target){
+      if(S.phase!=='play'||seat!==S.cur||S.budget<=0||!MK[mark])return;
+      if(S.turn<4&&RARE.includes(mark))return;
+      let lines;
+      if(mode==='all'){lines=[0,1,2,3].filter(p=>p!==seat).map(p=>{const y=cnt(p,mark)>0;if(typeof S.tally[p+mark]!=='number')S.tally[p+mark]=y?'○':'×';return [p,y?'持ってる':'持ってない']})}
+      else if(mode==='one'&&[0,1,2,3].includes(target)&&target!==seat){const c=cnt(target,mark);S.tally[target+mark]=c;lines=[[target,c+'冊']]}
+      else return;
+      S.budget--;
+      const nm=p=>S.players[p].name;
+      S.last={id:Date.now()+'-'+S.turn,asker:seat,mode,mark,lines:lines.map(([p,r])=>[nm(p),r])};
+      S.log.unshift(`${nm(seat)} → ${mode==='all'?'全員':nm(target)}：「${MK[mark][1]}」 … `+lines.map(([p,r])=>mode==='all'?`${nm(p)} ${r}`:r).join('／'));
+      S.turn++;S.cur=(S.cur+1)%4;
+    },
+    accuse(seat,book){
+      if(S.phase!=='play'||!B[book]||!S.players[seat])return;
+      S.result={who:seat,guess:book,win:book===S.hidden,score:book===S.hidden?S.budget:0};
+      S.log.unshift(`${S.players[seat].name} が「${B[book].t}」で告発`);S.phase='end';
+    },
+    view(seat){
+      const v={phase:S.phase,players:S.players.map(p=>({name:p.name,online:p.online})),budget0:S.budget0,seat};
+      if(S.phase!=='lobby')Object.assign(v,{round:S.round,budget:S.budget,turn:S.turn,cur:S.cur,tally:S.tally,log:S.log.slice(0,40),last:S.last,hand:S.hands[seat]});
+      if(S.phase==='end')Object.assign(v,{result:S.result,hidden:S.hidden,hands:S.hands});
+      return v;
+    }
+  };
+}
+/* ---------- app state ---------- */
+const app=document.getElementById('app'),ov=document.getElementById('ov'),net=document.getElementById('net');
+let myToken=store.get('toshokan-token');if(!myToken){myToken=rnd(16);store.set('toshokan-token',myToken)}
+let tabToken=null;try{tabToken=sessionStorage.getItem('toshokan-tab')}catch(e){}if(!tabToken){tabToken=rnd(16);try{sessionStorage.setItem('toshokan-tab',tabToken)}catch(e){}}
+let role=null,code=null,peer=null,core=null,conns={},hostConn=null,V=null,err='',ui={mode:'all',mark:null,target:null},memos={},lastSeen=null,connTimer=null,gToken=null;
+const params=new URLSearchParams(location.search);
+const setNet=(t,c)=>{net.textContent=t;net.className='net '+(c||'')};
+function peerErrMsg(e){
+  const t=e&&e.type;
+  if(t==='peer-unavailable')return '部屋が見つからない。コードが合っているか、ホストの画面が開いたままか確かめて。';
+  if(t==='browser-incompatible')return 'このブラウザは対応していない。SafariかChromeの新しい版で開いて。';
+  if(t==='unavailable-id')return 'この部屋コードは今使えない。少し待ってからもう一度試して。';
+  return '通信サーバーにつながらない。電波を確かめて、もう一度試して。';
+}
+function newPeer(id){
+  if(typeof Peer==='undefined'){err='通信の部品が読み込めなかった。ページを読み込み直して。';render();return null}
+  return id?new Peer(id,{debug:0}):new Peer({debug:0});
+}
+/* ---- host ---- */
+function hostStart(name,budget,resume){
+  role='host';err='';
+  if(resume){code=resume.code;core=Core(resume.state);core.S.players.forEach((p,i)=>p.online=i===0)}
+  else{code=rnd(5);core=Core();core.join(name,myToken);core.setBudget(budget)}
+  setNet('接続中…');render();
+  let tries=0;
+  const open=()=>{
+    peer=newPeer(PREFIX+code);if(!peer)return;
+    peer.on('open',()=>{setNet('部屋を開いた','ok');err='';sync()});
+    peer.on('connection',c=>{
+      c.on('data',d=>hostOnData(c,d));
+      c.on('close',()=>{if(c._tok){if(conns[c._tok]===c)delete conns[c._tok];core.leave(c._tok);sync()}});
+      c.on('error',()=>{});
+    });
+    peer.on('disconnected',()=>{setNet('再接続中…');setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+    peer.on('error',e=>{
+      if(e.type==='unavailable-id'){
+        try{peer.destroy()}catch(x){}
+        if(resume&&tries<6){tries++;setNet('部屋を開き直し中…');setTimeout(open,4000);return}
+        if(!resume&&tries<3){tries++;code=rnd(5);setTimeout(open,300);return}
+      }
+      if(e.type==='peer-unavailable')return;
+      err=peerErrMsg(e);setNet('つながっていない','ng');render();
+    });
+  };
+  open();
+}
+function hostOnData(c,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){
+    const tok=String(d.token||'').slice(0,32);if(!tok)return;
+    const r=core.join(cleanName(d.name),tok);
+    if(r.err){c.send({t:'reject',msg:r.err});setTimeout(()=>c.close(),500);return}
+    if(conns[tok]&&conns[tok]!==c){const old=conns[tok];old._tok=null;try{old.close()}catch(e){}}
+    c._tok=tok;c._seat=r.seat;conns[tok]=c;sync();return;
+  }
+  if(!c._tok)return;
+  const seat=core.S.players.findIndex(p=>p.token===c._tok);if(seat<0)return;
+  if(d.t==='ask')core.ask(seat,d.mode,d.mark,typeof d.target==='number'?d.target:-1);
+  else if(d.t==='accuse')core.accuse(seat,String(d.book||''));
+  sync();
+}
+function sync(){
+  if(role!=='host')return;
+  for(const tok in conns){const c=conns[tok],seat=core.S.players.findIndex(p=>p.token===tok);if(seat>=0&&c.open)try{c.send({t:'view',v:core.view(seat)})}catch(e){}}
+  V=core.view(0);saveHost();render();
+}
+function saveHost(){if(role==='host'&&core)store.set('toshokan-host',{code,state:core.S,at:Date.now()})}
+function hostAct(a){ // the host's own actions
+  if(a.t==='ask')core.ask(0,a.mode,a.mark,a.target);
+  else if(a.t==='accuse')core.accuse(0,a.book);
+  else if(a.t==='start'){const m=core.start();if(m){err=m}}
+  else if(a.t==='budget')core.setBudget(a.v);
+  sync();
+}
+/* ---- guest ---- */
+function guestJoin(c,name,tok){
+  role='guest';code=c;err='';gToken=tok||tabToken;store.set('toshokan-guest',{code:c,name,token:gToken});
+  setNet('接続中…');render();
+  if(peer){try{peer.destroy()}catch(e){}}
+  peer=newPeer();if(!peer)return;
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+c,{reliable:true});
+    clearTimeout(connTimer);
+    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open){err='ホストの端末につながらない。回線の組み合わせによってはつながらないことがある。みんなで同じWi-Fiにつなぐと試せる。';setNet('つながっていない','ng');render()}},15000);
+    hostConn.on('open',()=>{clearTimeout(connTimer);setNet('つながった','ok');hostConn.send({t:'hello',name,token:gToken})});
+    hostConn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='view'){V=d.v;err='';render()}
+      else if(d.t==='reject'){err=String(d.msg||'入れなかった。');V=null;render()}
+    });
+    hostConn.on('close',()=>{setNet('切れた','ng');if(!err)err='ホストとの接続が切れた。「もう一度つなぐ」で戻れる。';render()});
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{clearTimeout(connTimer);err=peerErrMsg(e);setNet('つながっていない','ng');render()});
+}
+function send(a){if(role==='host')return hostAct(a);if(hostConn&&hostConn.open)hostConn.send(a);else{err='ホストとの接続が切れている。「もう一度つなぐ」を押して。';render()}}
+/* ---------- rendering ---------- */
+function errBox(){return err?`<div class="err">${esc(err)}${role==='guest'?`<div class="row" style="margin-top:8px"><button class="btn red" data-a="retry">もう一度つなぐ</button><button class="btn ghost" data-a="home">最初の画面へ</button></div>`:role==='host'&&net.classList.contains('ng')?`<div class="row" style="margin-top:8px"><button class="btn red" data-a="rehost">部屋を開き直す</button></div>`:''}</div>`:''}
+function render(){
+  if(!role)return renderHome();
+  if(!V){app.innerHTML=`<section class="panel"><h2>${role==='host'?'部屋を準備中':'部屋に入っています'}</h2><p>部屋コード：<b>${esc(code)}</b></p>${errBox()}${!err?'<p class="hint">しばらくお待ちください…</p>':''}</section>`;return}
+  if(V.phase==='lobby')return renderLobby();
+  if(V.phase==='play')return renderPlay();
+  return renderEnd();
+}
+function renderHome(){
+  const last=store.get('toshokan-host'),g=store.get('toshokan-guest'),pc=(params.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+  const nm=esc(store.get('toshokan-name')||'');
+  app.innerHTML=`<div class="grid two">
+  <section class="panel"><h2>部屋に入る</h2>
+   <label for="jc">部屋コード（5文字）</label><input id="jc" class="code" maxlength="5" autocomplete="off" autocapitalize="characters" value="${esc(pc||'')}">
+   <label for="jn">あなたの名前</label><input id="jn" maxlength="10" value="${nm}">
+   ${errBox()}
+   <div class="row" style="margin-top:14px"><button class="btn gold" data-a="join">入る</button>${g&&!pc?`<button class="btn ghost" data-a="rejoin">前の部屋（${esc(g.code)}）に戻る</button>`:''}</div></section>
+  <section class="panel"><h2>部屋を作る</h2>
+   <label for="hn">あなたの名前</label><input id="hn" maxlength="10" value="${nm}">
+   <label for="hb">質問予算</label><select id="hb"><option value="9">9回（やさしい）</option><option value="7" selected>7回（ふつう）</option><option value="5">5回（むずかしい）</option></select>
+   <p class="hint">部屋を作った人の端末がゲームを進める。遊んでいる間はこの画面を開いたままにしておく。</p>
+   <div class="row"><button class="btn" data-a="host">部屋を作る</button>${last&&last.state&&last.state.phase!=='lobby'?`<button class="btn ghost" data-a="resume">作った部屋（${esc(last.code)}）を再開</button>`:''}</div></section>
+  <section class="panel" style="grid-column:1/-1"><h2>あそびかた</h2><ol>
+   <li>17冊から1冊が「消えた本」として隠され、残り16冊が4冊ずつ、それぞれの端末に配られる。</li>
+   <li>手番の人は質問を1つする（予算が1減る）。<b>全員に質問</b>：他の3人がそのマークの本を持ってるかどうか。<b>1人に質問</b>：その人が何冊持ってるか。答えは自動で出て、全員の画面に残る。</li>
+   <li>作家マーク（H・V・J）は、最初の1巡が終わるまで聞けない。自分の手札の中身は口に出さない。</li>
+   <li>消えた本がわかった人は、手番に関係なく「わかった！」で告発。当たりなら全員の勝ちで、残った予算が得点。外れたら負け。</li>
+   <li>予算が0になって誰もわからなければ、手番の人が一番怪しい本で告発する。</li></ol></section></div>`;
+}
+function renderLobby(){
+  const link=location.origin+location.pathname+'?room='+code;
+  app.innerHTML=`<section class="panel"><h2>${role==='host'?'部屋を作った':'部屋に入った'}</h2>
+  <p class="hint">部屋コード</p><div class="roomcode">${esc(code)}</div>
+  ${role==='host'?`<p>このコードか、下のリンクを他の3人に送って。</p><div class="row"><input id="lk" readonly value="${esc(link)}" style="flex:1 1 260px"><button class="btn ghost" data-a="copy">リンクをコピー</button></div>`:''}
+  <div class="seats">${[0,1,2,3].map(i=>{const p=V.players[i];return `<div class="seat ${p?'on':''}">${p?esc(p.name)+(i===V.seat?'（あなた）':'')+(i===0?' <small>部屋を作った人</small>':''):'<span class="hint">あき</span>'}</div>`}).join('')}</div>
+  <p>質問予算：<b>${V.budget0}回</b>${role==='host'?` <select id="lb" style="width:auto;display:inline-block;margin-left:8px">${[9,7,5].map(v=>`<option value="${v}" ${v===V.budget0?'selected':''}>${v}回</option>`).join('')}</select>`:''}</p>
+  ${errBox()}
+  ${role==='host'?`<div class="row"><button class="btn gold" data-a="start" ${V.players.length===4?'':'disabled'}>4人そろったらはじめる</button></div>`:'<p class="hint">部屋を作った人が始めるのを待っています。</p>'}</section>`;
+}
+function tallyHTML(){
+  return `<div class="scroll"><table><thead><tr><th></th>${ORDER.map(m=>`<th>${mk(m)}</th>`).join('')}</tr></thead><tbody>
+  ${V.players.map((p,i)=>`<tr><td>${esc(p.name)}${i===V.seat?'（あなた）':''}${p.online?'':' <span class="hint">切断中</span>'}</td>${ORDER.map(m=>{const v=V.tally[i+m];return `<td class="${v==='○'?'y':v==='×'?'n':v!=null?'c':''}">${v??''}</td>`}).join('')}</tr>`).join('')}
+  <tr><td>全部で</td>${ORDER.map(m=>`<td>${TOTAL[m]}</td>`).join('')}</tr></tbody></table></div>`;
+}
+function memoKey(){return `toshokan-memo-${code}-${V.round}`}
+function renderPlay(){
+  const me=V.seat,mine=V.cur===me,locked=V.turn<4,curName=esc(V.players[V.cur]?.name);
+  const mm=memos[memoKey()]||(memos[memoKey()]=store.get(memoKey())||{});
+  app.innerHTML=`${errBox()}<div class="bar"><div class="budget"><span style="margin-right:6px">質問予算</span>${Array.from({length:V.budget0},(_,i)=>`<span class="lamp ${i<V.budget?'':'off'}"></span>`).join('')}<b style="margin-left:6px;font-size:20px">${V.budget}</b></div>
+  <div class="turn">手番 <b>${mine?'あなた':curName}</b><br>${Math.floor(V.turn/4)+1}巡目</div></div>
+  <div class="grid two">
+  <section class="panel"><h2>あなたの手札</h2><div class="hand">${V.hand.map(id=>`<div class="book">${bookHTML(B[id])}</div>`).join('')}</div>
+  <p class="hint">この4冊は消えた本ではない。他の人には見えていない。</p></section>
+  <section class="panel">${V.budget<=0?`<p class="big">質問予算がなくなった</p><p>わかった人がいなければ、${mine?'あなた':curName+'さん'}が一番怪しい本で告発する。</p>`:mine?`<h2>あなたの番。質問を1つ選んで</h2>
+   <div class="tabs"><button class="tab ${ui.mode==='all'?'sel':''}" data-a="mode" data-m="all">全員に質問</button><button class="tab ${ui.mode==='one'?'sel':''}" data-a="mode" data-m="one">1人に質問</button></div>
+   <p class="hint">${ui.mode==='all'?'他の3人が、そのマークの本を持ってるかどうかがわかる。':'指名した人が、そのマークの本を何冊持ってるかがわかる。'}</p>
+   ${ui.mode==='one'?`<div class="who">${[0,1,2,3].filter(p=>p!==me).map(p=>`<button data-a="tgt" data-p="${p}" class="${ui.target===p?'sel':''}">${esc(V.players[p].name)}</button>`).join('')}</div>`:''}
+   <div class="marks">${ORDER.map(m=>`<button class="mbtn ${ui.mark===m?'sel':''}" data-a="mark" data-m="${m}" ${locked&&RARE.includes(m)?'disabled':''}>${mk(m)}<span>${MK[m][1]}</span><small>全部で${TOTAL[m]}冊</small></button>`).join('')}</div>
+   ${locked?'<p class="hint">作家マーク（H・V・J）は1巡目が終わると聞けるようになる。</p>':''}
+   <div class="row"><button class="btn gold" data-a="ask" ${ui.mark&&(ui.mode==='all'||ui.target!=null)?'':'disabled'}>質問する（予算−1）</button></div>`
+   :`<h2>${curName}さんの番</h2><p class="hint">質問が終わると、答えがここと右の記録に出る。</p>`}
+   <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><button class="btn red" data-a="accuse">わかった！告発する</button></div></section>
+  <section class="panel"><h2>答えの記録</h2>${tallyHTML()}<p class="hint">○＝持ってる　×＝持ってない　数字＝持ってる冊数</p>
+   <div class="log">${V.log.length?V.log.map(l=>`<div>${esc(l)}</div>`).join(''):'<div>まだ質問していない。</div>'}</div></section>
+  <section class="panel"><h2>自分用メモ</h2><p class="hint">本を押すと ？→○（怪しい）→×（違う）。この端末にだけ残る。</p>
+   <div class="books">${BOOKS.map(b=>{const own=V.hand.includes(b.id),v=own?'':mm[b.id]||'';return `<button class="book ${v} ${own?'mine':''}" data-a="memo" data-b="${b.id}" ${own?'disabled':''}>${bookHTML(b,own?'<span class="tag">手札</span>':v==='o'?'<span class="tag" style="background:var(--gold);color:#2a1d05">○</span>':'')}</button>`}).join('')}</div></section>
+  </div>`;
+  if(V.last&&V.last.id!==lastSeen){lastSeen=V.last.id;if(!ov.innerHTML.includes('data-acc'))showAnswer(V.last)}
+}
+function showAnswer(L){
+  const askerName=esc(V.players[L.asker]?.name);
+  showOv(`<div class="panel"><p class="hint">${L.asker===V.seat?'あなた':askerName+'さん'}の質問</p><p class="big">${mk(L.mark)} ${esc(MK[L.mark]?.[1])}${L.mode==='all'?'を持ってる？':'を何冊持ってる？'}</p>
+  <div class="answer">${L.lines.map(([n,r])=>`<div>${esc(n)}：${esc(r)}</div>`).join('')}</div>
+  <div class="row"><button class="btn gold" data-a="close">閉じる</button></div></div>`);
+}
+function accuseView(sel){
+  showOv(`<div class="panel" data-acc="1"><p class="big">消えた本はどれ？</p><p class="hint">自分1人で決める（相談しない）。外れたらその場で全員の負け。</p>
+  <div class="books">${BOOKS.map(b=>`<button class="book ${sel===b.id?'pick':''} ${V.hand.includes(b.id)?'mine':''}" data-a="acc-book" data-b="${b.id}" ${V.hand.includes(b.id)?'disabled':''}>${bookHTML(b)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn red" data-a="acc-go" data-b="${sel||''}" ${sel?'':'disabled'}>${sel?`「${esc(B[sel].t)}」で告発する`:'本を選ぶ'}</button><button class="btn ghost" data-a="close">やめる</button></div></div>`);
+}
+function renderEnd(){
+  closeOv();
+  const r=V.result,h=B[V.hidden];
+  app.innerHTML=`<section class="panel"><p class="res" style="color:${r.win?'var(--bun)':'var(--reki)'}">${r.win?'的中！チームの勝ち':'はずれ…チームの負け'}</p>
+  <p>${esc(V.players[r.who]?.name)}さんが「${esc(B[r.guess].t)}」で告発。${r.win?`残った質問予算 <b style="font-size:24px">${r.score}</b> がチームの得点。`:''}</p>
+  <p class="hint">消えた本</p><div style="max-width:240px"><div class="book">${bookHTML(h)}</div></div>
+  <h2 style="margin-top:16px">みんなの手札</h2>
+  ${V.players.map((p,i)=>`<p style="margin:10px 0 6px;font-weight:700">${esc(p.name)}</p><div class="hand">${V.hands[i].map(id=>`<div class="book">${bookHTML(B[id])}</div>`).join('')}</div>`).join('')}
+  <div class="row" style="margin-top:14px">${role==='host'?`<button class="btn gold" data-a="start" ${V.players.filter(p=>p.online).length===4?'':'disabled'}>同じメンバーでもう一度</button>`:'<p class="hint">部屋を作った人が次のゲームを始められる。</p>'}<button class="btn ghost" data-a="home">最初の画面へ</button></div></section>`;
+}
+function showOv(h){ov.innerHTML=`<div class="ov">${h}</div>`}
+function closeOv(){ov.innerHTML=''}
+function goHome(){try{peer&&peer.destroy()}catch(e){}peer=null;role=null;V=null;core=null;conns={};hostConn=null;err='';setNet('オフライン');closeOv();render()}
+/* ---------- events ---------- */
+document.addEventListener('change',e=>{
+  if(e.target.id==='lb')send({t:'budget',v:+e.target.value});
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  const val=id=>document.getElementById(id)?.value||'';
+  if(a==='join'){const c=val('jc').toUpperCase().replace(/[^A-Z0-9]/g,''),n=cleanName(val('jn'));if(c.length!==5){err='部屋コードは5文字。';return render()}if(!n){err='名前を入れて。';return render()}store.set('toshokan-name',n);guestJoin(c,n)}
+  else if(a==='rejoin'||a==='retry'){const g=store.get('toshokan-guest');if(g)guestJoin(g.code,g.name,g.token)}
+  else if(a==='host'){const n=cleanName(val('hn'));if(!n){err='名前を入れて。';role=null;return render()}store.set('toshokan-name',n);hostStart(n,+val('hb'))}
+  else if(a==='resume'){const l=store.get('toshokan-host');if(l)hostStart(null,null,l)}
+  else if(a==='rehost'){try{peer&&peer.destroy()}catch(x){}hostStart(null,null,{code,state:core.S})}
+  else if(a==='home'){if(role==='host'&&V&&V.phase==='play'){showOv(`<div class="panel"><p class="big">部屋を閉じる？</p><p>部屋を作った人が抜けると、ゲームは止まる。あとで「作った部屋を再開」で戻れる。</p><div class="row"><button class="btn red" data-a="home2">閉じる</button><button class="btn ghost" data-a="close">続ける</button></div></div>`)}else goHome()}
+  else if(a==='home2')goHome();
+  else if(a==='copy'){const v=val('lk');const sel=()=>{const el=document.getElementById('lk');if(el){el.focus();el.select()}};try{navigator.clipboard.writeText(v).then(()=>{t.textContent='コピーした'},sel)}catch(x){sel()}}
+  else if(a==='start')send({t:'start'});
+  else if(a==='mode'){ui.mode=t.dataset.m;ui.target=null;render()}
+  else if(a==='tgt'){ui.target=+t.dataset.p;render()}
+  else if(a==='mark'){ui.mark=ui.mark===t.dataset.m?null:t.dataset.m;render()}
+  else if(a==='ask'){send({t:'ask',mode:ui.mode,mark:ui.mark,target:ui.mode==='one'?ui.target:-1});ui={...ui,mark:null,target:null}}
+  else if(a==='accuse')accuseView(null);
+  else if(a==='acc-book')accuseView(t.dataset.b);
+  else if(a==='acc-go'){const b=t.dataset.b;if(b){send({t:'accuse',book:b});closeOv()}}
+  else if(a==='memo'){const b=t.dataset.b,m=memos[memoKey()]||(memos[memoKey()]={});m[b]=!m[b]?'o':m[b]==='o'?'x':'';if(!m[b])delete m[b];store.set(memoKey(),m);render()}
+  else if(a==='close')closeOv();
+});
+render();
+}
+</script>
+</body>
+</html>
